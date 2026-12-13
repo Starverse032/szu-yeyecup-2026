@@ -1,0 +1,19 @@
+id: yeyecup_v326
+name: 椰椰杯 V3.2.6
+name[zh]: 椰椰杯 V3.2.6
+exec: main.py
+version: 3.2.6
+icon: /maixapp/share/icon/icon.json
+author: Yeyecup contributors
+desc: Single-process local geometry sensor (desk6_H)
+files:
+  - main.py
+  - app.info
+  - app.yaml
+  - config.json
+  - csv_log.py
+  - protocol_v31.py
+  - v310_native.py
+  - libv310_vision.so
+  - tx_only.py
+  - config_finish_false.json

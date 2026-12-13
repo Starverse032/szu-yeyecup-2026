@@ -1,0 +1,37 @@
+# Generated firmware and vision artifacts
+/build/
+/firmware/build/
+/vision/build/
+*.o
+*.obj
+*.a
+*.lib
+*.map
+*.axf
+*.elf
+*.hex
+*.bin
+*.so
+*.dll
+*.exe
+*.pdb
+*.exp
+*.zip
+
+# Local captures and settings
+*.log
+*.csv
+*.mp4
+*.nv21
+*.raw
+.env
+.env.*
+*.local.json
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,6 @@
+# Preserve reference inputs across checkouts.
+board/*.h -text
+board/*.c -text
+control/*.h -text
+control/*.c -text
+guard_18k.sct -text

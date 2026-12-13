@@ -1,0 +1,6 @@
+id=yeyecup_v326
+name=椰椰杯 V3.2.6
+icon=/maixapp/share/icon/icon.json
+version=3.2.6
+name[zh]=椰椰杯 V3.2.6
+exec=main.py
