@@ -8,6 +8,12 @@
 #include <string.h>
 
 /* 7.4 V stock motor feed-forward. FAST changes straight speed only. */
+#ifndef V333_B1
+#define V333_B1 0
+#endif
+#ifndef V333_B3
+#define V333_B3 0
+#endif
 #ifndef V332_MODE
 #define V332_MODE 0 /* 0: final v331 P; 1: lateral reference; 2: heading floor */
 #endif
@@ -211,6 +217,17 @@ void v31_applied(V31Control *c, int16_t l, int16_t r, uint32_t now) {
 static void start_arc(V31Control *c, const V31Obs *p, uint32_t od_exp, int32_t diff_exp, uint32_t now) {
     int b3 = (c->b3_votes >= 2);
     c->is_b3 = (uint8_t)b3; c->arc_r_mm = (int16_t)(b3 ? ARC_R_B3 : ARC_R_90);
+#if V333_B1 == 1
+    /* First ordinary arc only: compensate missed turn-in distance once,
+     * after admission. Use the same encoder travel and lead as the gate. */
+    if (!b3 && c->leg_valid && !c->leg_idx && !c->arc_completed &&
+        !c->odo_finish_invalid && !c->finish_latched && !c->finish_source) {
+        int v = mx(0, (c->v_l + c->v_r) / 2);
+        int est = c->wall_clear_mm - advance_mm(c,c->wall_exp_odo,c->wall_ms,now);
+        int late = lim(TRIG_CLR_90 + lim(v * V322_LEAD_MS / 1000, 0, 110) - est, 0, 55);
+        c->arc_r_mm = (int16_t)(ARC_R_90 - late);
+    }
+#endif
     c->arc_ramp_mm = (int16_t)(b3 ? ARC_RAMP_B3 : ARC_RAMP_90);
     c->arc_phi_mrad = (int16_t)(b3 ? PHI_B3 : PHI_90);
     if (!c->finish_latched) c->finish_source = 0; /* pending FIN belongs to its original segment */
@@ -492,7 +509,8 @@ static void plan(V31Control *c, uint32_t now, int dt) {
 #endif
                 if(age<=240 && now-c->wall_rx_ms<=145u){
                     int clr=c->wall_clear_mm-advance_mm(c,c->wall_exp_odo,c->wall_ms,now);
-                    if(clr<V322_CLEAR && th_enc<1250) k_cmd+=lim((V322_CLEAR-clr)*24,0,k_max*90/100);
+                    int soft_clr=V322_CLEAR + (V333_B3 && c->is_b3 ? 20 : 0);
+                    if(clr<soft_clr && th_enc<1250) k_cmd+=lim((soft_clr-clr)*24,0,k_max*90/100);
                 }
             }
             if (k_cmd > 0) {
@@ -526,6 +544,14 @@ static void plan(V31Control *c, uint32_t now, int dt) {
             int d_rem_lo = (int)LEG_LEN_MM[c->leg_idx] - (s_leg + c->leg_err_mm + s_leg / 40);
             int next_b3 = (c->leg_idx == 1), tan_next = next_b3 ? TRIG_CLR_B3 : TRIG_CLR_90;
             int v_arc_est = arc_v_limit(b_plan, 1000000 / (next_b3 ? ARC_R_B3 : ARC_R_90));
+#if V333_B1 == 2
+            /* Alternative, mutually exclusive first-leg speed ceiling. */
+            if (!c->leg_idx && !c->arc_completed && !c->odo_finish_invalid &&
+                !c->finish_latched && !c->finish_source && s_leg >= 1300) {
+                v = mn(v, 1000);
+                if (s_spd > v + 65) brake_both = 1;
+            }
+#endif
             if (d_rem_lo < tan_next + 260) {
                 int v_odo = isqrt_u((uint32_t)((int64_t)v_arc_est * v_arc_est + 2LL * V32_A_BRAKE * mx(0, d_rem_lo - tan_next)));
                 v = mn(v, mx(v_arc_est + 90, v_odo));

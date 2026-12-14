@@ -1,4 +1,4 @@
-"""Build the STM32F103xB A1550 target with Arm Compiler 6.7. No device access."""
+"""Build the STM32F103xB P1300/1000 target with Arm Compiler 6.7. No device access."""
 import argparse
 import hashlib
 import os
@@ -8,11 +8,12 @@ import subprocess
 import tempfile
 
 ROOT = Path(__file__).resolve().parent
-NAME = "Motor_Test_v332_sprint"
-HEX_SHA = "4e9072a393ea9edfbaf2641c64ce73586e97dad993ea619bc0a2dd2c55a0eae2"
+NAME = "Motor_Test_v333_sprint"
+HEX_SHA = "4af5de70367fdba4a82d816b8856a093bba42b2533725e6549e37a860bd2b4bf"
 DEFINES = (
     "STM32F103xB", "V31_BOARD_CHAR=0", "V31_TIER=1", "V331_PATH=0",
-    "V332_MODE=1", "V332_MM=72", "V322_OPTICAL=1", "V32_PROFILE=1",
+    "V332_MODE=1", "V332_MM=72", "V333_B1=2", "V333_B3=0",
+    "V322_OPTICAL=1", "V32_PROFILE=1",
     "V32_PWM_MAX=1000", "V321_FAST=0",
 )
 
@@ -44,7 +45,7 @@ def main():
     if out.exists():
         parser.error("Choose a new output directory")
     # Keep the old toolchain away from non-ASCII checkout paths.
-    with tempfile.TemporaryDirectory(prefix="v332_") as temp:
+    with tempfile.TemporaryDirectory(prefix="v333_") as temp:
         work = Path(temp)
         for folder in ("board", "control"):
             shutil.copytree(ROOT / folder, work / folder)
